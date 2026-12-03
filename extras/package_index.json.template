@@ -50,7 +50,7 @@
             },
             {
               "packager": "arduino",
-              "version": "1.9.1-arduino6",
+              "version": "1.9.1-arduino7",
               "name": "bossac"
             }
           ],
@@ -96,7 +96,7 @@
             },
             {
               "packager": "arduino",
-              "version": "1.9.1-arduino6",
+              "version": "1.9.1-arduino7",
               "name": "bossac"
             }
           ],
@@ -175,6 +175,75 @@
               "archiveFileName": "dfu-util-0.11-arduino6-linux_amd64.tar.gz",
               "size": "1169255",
               "checksum": "SHA-256:4fcf15936c76ecad2d32cd451ebc932274a714076053736a58cf3cb6a335e268"
+            }
+          ]
+        },
+        {
+          "name": "bossac",
+          "version": "1.9.1-arduino7",
+          "systems": [
+            {
+              "host": "aarch64-linux-gnu",
+              "url": "https://downloads.arduino.cc/tools/bossac/bossac-1.9.1-arduino7-linux_arm64.tar.gz",
+              "archiveFileName": "bossac-1.9.1-arduino7-linux_arm64.tar.gz",
+              "size": "365791",
+              "checksum": "SHA-256:485726288c5aa2acea1074b27d0f7dd2f9386dc9d8dd71241b30904062e1f2a4"
+            },
+            {
+              "host": "arm-linux-gnueabihf",
+              "url": "https://downloads.arduino.cc/tools/bossac/bossac-1.9.1-arduino7-linux_arm.tar.gz",
+              "archiveFileName": "bossac-1.9.1-arduino7-linux_arm.tar.gz",
+              "size": "292057",
+              "checksum": "SHA-256:6831d830af16ae93f46e3304470a41884ceeec68db0cbe67e9e1ac57edba1cb3"
+            },
+            {
+              "host": "arm64-apple-darwin",
+              "url": "https://downloads.arduino.cc/tools/bossac/bossac-1.9.1-arduino7-darwin_arm64.tar.gz",
+              "archiveFileName": "bossac-1.9.1-arduino7-darwin_arm64.tar.gz",
+              "size": "38195",
+              "checksum": "SHA-256:c3f7261a75bf759b6bcc5ae73a8b79eb9d1ebd546a05a41b6537f6b18d770781"
+            },
+            {
+              "host": "arm64-mingw32",
+              "url": "https://downloads.arduino.cc/tools/bossac/bossac-1.9.1-arduino7-windows_arm64.tar.gz",
+              "archiveFileName": "bossac-1.9.1-arduino7-windows_arm64.tar.gz",
+              "size": "135356",
+              "checksum": "SHA-256:ee97cd94ddfda1558c249b7ba7385ff87c488107fd6ced6d2c34fc3d174060b7"
+            },
+            {
+              "host": "i686-mingw32",
+              "url": "https://downloads.arduino.cc/tools/bossac/bossac-1.9.1-arduino7-windows_386.tar.gz",
+              "archiveFileName": "bossac-1.9.1-arduino7-windows_386.tar.gz",
+              "size": "181251",
+              "checksum": "SHA-256:0c95ad0096719b6f2f765b4600fc969c3a4324f3c78fd107857669d49edaffd9"
+            },
+            {
+              "host": "i686-pc-linux-gnu",
+              "url": "https://downloads.arduino.cc/tools/bossac/bossac-1.9.1-arduino7-linux_386.tar.gz",
+              "archiveFileName": "bossac-1.9.1-arduino7-linux_386.tar.gz",
+              "size": "419074",
+              "checksum": "SHA-256:2808ae991e916665f4a975001ffc353ecc19d6dbb8d80ab0eaa1d4d70788fbaa"
+            },
+            {
+              "host": "x86_64-apple-darwin",
+              "url": "https://downloads.arduino.cc/tools/bossac/bossac-1.9.1-arduino7-darwin_amd64.tar.gz",
+              "archiveFileName": "bossac-1.9.1-arduino7-darwin_amd64.tar.gz",
+              "size": "41065",
+              "checksum": "SHA-256:24907025cf4f2bb0ad17342f35339334f8cf83d05d3d21762797bc7485cadca5"
+            },
+            {
+              "host": "x86_64-mingw32",
+              "url": "https://downloads.arduino.cc/tools/bossac/bossac-1.9.1-arduino7-windows_amd64.tar.gz",
+              "archiveFileName": "bossac-1.9.1-arduino7-windows_amd64.tar.gz",
+              "size": "158686",
+              "checksum": "SHA-256:5ea8efbe9126f45279547763af6c84f373e78aa26c116c7fccb9d203291bc3ba"
+            },
+            {
+              "host": "x86_64-pc-linux-gnu",
+              "url": "https://downloads.arduino.cc/tools/bossac/bossac-1.9.1-arduino7-linux_amd64.tar.gz",
+              "archiveFileName": "bossac-1.9.1-arduino7-linux_amd64.tar.gz",
+              "size": "427618",
+              "checksum": "SHA-256:1de9ca047dfdd85e73ffbbf4aff9eef0bdeb7295bb56794862fa7f6e1be69e72"
             }
           ]
         }
