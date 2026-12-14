@@ -11,7 +11,7 @@
 
 #define MODEM_TIMEOUT          10000
 #define EXTENDED_MODEM_TIMEOUT 60000
-#define MAX_BUFF_SIZE            128
+#define MAX_BUFF_SIZE            256
 
 #define DO_NOT_CHECK_CMD "NO_CMD_CHECK"
 
