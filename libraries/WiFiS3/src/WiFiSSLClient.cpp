@@ -202,11 +202,10 @@ int WiFiSSLClient::read(uint8_t *buf, size_t size) {
 int WiFiSSLClient::peek() {
 /* -------------------------------------------------------------------------- */
    int rv = -1;
-   if(_sock >= 0) {
-      string res = "";
-      modem.begin();
-      if(modem.write(string(PROMPT(_SSLPEEK)),res, "%s%d\r\n" , CMD_WRITE(_SSLPEEK), _sock)) {
-         rv = atoi(res.c_str());
+   if(_sock >= 0 && rx_buffer != nullptr) {
+      read_if_needed(1);
+      if(rx_buffer->available() > 0) {
+         rv = rx_buffer->peek();
       }
    }
    return rv;
