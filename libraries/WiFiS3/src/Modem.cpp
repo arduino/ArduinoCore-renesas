@@ -77,15 +77,25 @@ bool ModemClass::passthrough(const uint8_t *data, size_t size) {
 }
 
 /* -------------------------------------------------------------------------- */
-void ModemClass::write_nowait(const string &cmd, string &str, const char * fmt, ...) {
+bool ModemClass::write_nowait(const string &cmd, string &str, const char * fmt, ...) {
 /* -------------------------------------------------------------------------- */
    (void)cmd;
    (void)str;
 
    va_list va;
    va_start (va, fmt);
-   vsnprintf((char *)tx_buff, MAX_BUFF_SIZE, fmt, va);
+   int len = vsnprintf((char *)tx_buff, MAX_BUFF_SIZE, fmt, va);
    va_end (va);
+
+   /* see write(): a truncated command must not be sent */
+   if(len < 0 || len >= MAX_BUFF_SIZE) {
+      if(_serial_debug) {
+         _serial_debug->println();
+         _serial_debug->print("REQUEST TOO LONG, NOT SENT: ");
+         _serial_debug->println(len);
+      }
+      return false;
+   }
 
    if(_serial_debug && _debug_level >= 2) {
       _serial_debug->print("REQUEST (passthrough): ");
@@ -94,7 +104,7 @@ void ModemClass::write_nowait(const string &cmd, string &str, const char * fmt, 
    }
 
    _serial->write(tx_buff,strlen((char *)tx_buff));
-   return;
+   return true;
 }
 
 
@@ -104,8 +114,19 @@ bool ModemClass::write(const string &prompt, string &data_res, const char * fmt,
    data_res.clear();
    va_list va;
    va_start (va, fmt);
-   vsnprintf((char *)tx_buff, MAX_BUFF_SIZE, fmt, va);
+   int len = vsnprintf((char *)tx_buff, MAX_BUFF_SIZE, fmt, va);
    va_end (va);
+
+   /* A truncated command loses its trailing CRLF: the modem would never
+    * execute it and would prepend it to the next one. Don't send it. */
+   if(len < 0 || len >= MAX_BUFF_SIZE) {
+      if(_serial_debug) {
+         _serial_debug->println();
+         _serial_debug->print("REQUEST TOO LONG, NOT SENT: ");
+         _serial_debug->println(len);
+      }
+      return false;
+   }
 
    if(_serial_debug) {
       _serial_debug->println();

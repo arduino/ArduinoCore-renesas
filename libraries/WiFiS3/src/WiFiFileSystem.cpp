@@ -16,7 +16,9 @@ void WiFiFileSystem::mount(bool format_on_fault) {
 }
 size_t WiFiFileSystem::writefile(const char* name, const char* data, size_t size, int operation) {
    string res = "";
-   modem.write_nowait(string(PROMPT(_FILESYSTEM)), res, "%s%d,%d,%s,%d\r\n" , CMD_WRITE(_FILESYSTEM), 0, operation, name, size);
+   if(!modem.write_nowait(string(PROMPT(_FILESYSTEM)), res, "%s%d,%d,%s,%d\r\n" , CMD_WRITE(_FILESYSTEM), 0, operation, name, size)) {
+      return 0;
+   }
    if(modem.passthrough((uint8_t *)data, size)) {
       return size;
    }

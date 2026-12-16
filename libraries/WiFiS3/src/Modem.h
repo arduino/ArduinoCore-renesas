@@ -11,7 +11,7 @@
 
 #define MODEM_TIMEOUT          10000
 #define EXTENDED_MODEM_TIMEOUT 60000
-#define MAX_BUFF_SIZE            128
+#define MAX_BUFF_SIZE            256
 
 #define DO_NOT_CHECK_CMD "NO_CMD_CHECK"
 
@@ -79,8 +79,9 @@ public:
    * 
    * @param It takes a command string `cmd`, a string `str` where the response will be stored,
    * and a format string `fmt` along with additional arguments.
+   * @return `true` if the command was sent, `false` if it did not fit in the TX buffer.
    */
-  void write_nowait(const std::string &cmd, std::string &str, const char * fmt, ...);
+  bool write_nowait(const std::string &cmd, std::string &str, const char * fmt, ...);
 
   /**
    * @brief Sends binary data directly to the modem without any processing or interpretation.

@@ -11,6 +11,32 @@ CWifi::CWifi() : _timeout(10000){
 
 static char fw_version[12];
 
+/* The modem AT parser treats '\\' as escape, '"' as quote toggle, ',' as
+ * argument separator and drops '\r'; '?' and '=' right after "AT+CMD=" change
+ * the command mode. Prefix them with '\\' so they reach the modem verbatim.
+ * '\n' always ends the command and cannot be escaped: see hasNewline(). */
+/* -------------------------------------------------------------------------- */
+static string escapeAtArg(const char *arg) {
+/* -------------------------------------------------------------------------- */
+   string out;
+   if(arg == nullptr) {
+      return out;
+   }
+   for(; *arg != '\0'; arg++) {
+      if(strchr("\\\",?=\r", *arg) != nullptr) {
+         out += '\\';
+      }
+      out += *arg;
+   }
+   return out;
+}
+
+/* -------------------------------------------------------------------------- */
+static bool hasNewline(const char *arg) {
+/* -------------------------------------------------------------------------- */
+   return arg != nullptr && strchr(arg, '\n') != nullptr;
+}
+
 /* -------------------------------------------------------------------------- */
 const char* CWifi::firmwareVersion() {
 /* -------------------------------------------------------------------------- */
@@ -44,17 +70,21 @@ int CWifi::begin(const char* ssid) {
 /* -------------------------------------------------------------------------- */
 int CWifi::begin(const char* ssid, const char *passphrase) {
 /* -------------------------------------------------------------------------- */
+   if(hasNewline(ssid) || hasNewline(passphrase)) {
+      return WL_CONNECT_FAILED;
+   }
+
    string res = "";
    modem.begin();
    modem.write(string(PROMPT(_MODE)),res, "%s%d\r\n" , CMD_WRITE(_MODE), 1);
 
    if(passphrase == nullptr) {
-      if(!modem.write(string(PROMPT(_BEGINSTA)),res, "%s%s\r\n" , CMD_WRITE(_BEGINSTA), ssid)) {
+      if(!modem.write(string(PROMPT(_BEGINSTA)),res, "%s%s\r\n" , CMD_WRITE(_BEGINSTA), escapeAtArg(ssid).c_str())) {
          return WL_CONNECT_FAILED;
       }
    }
    else {
-      if(!modem.write(string(PROMPT(_BEGINSTA)),res, "%s%s,%s\r\n" , CMD_WRITE(_BEGINSTA), ssid, passphrase)) {
+      if(!modem.write(string(PROMPT(_BEGINSTA)),res, "%s%s,%s\r\n" , CMD_WRITE(_BEGINSTA), escapeAtArg(ssid).c_str(), escapeAtArg(passphrase).c_str())) {
          return WL_CONNECT_FAILED;
       }
    }
@@ -90,11 +120,15 @@ uint8_t CWifi::beginAP(const char *ssid, const char* passphrase) {
 /* -------------------------------------------------------------------------- */
 uint8_t CWifi::beginAP(const char *ssid, const char* passphrase, uint8_t channel) {
 /* -------------------------------------------------------------------------- */
+   if(hasNewline(ssid) || hasNewline(passphrase)) {
+      return WL_AP_FAILED;
+   }
+
    string res = "";
    modem.begin();
    modem.write(string(PROMPT(_MODE)),res, "%s%d\r\n" , CMD_WRITE(_MODE), 2);
 
-   if(!modem.write(string(PROMPT(_BEGINSOFTAP)),res, "%s%s,%s,%d\r\n" , CMD_WRITE(_BEGINSOFTAP), ssid, passphrase, channel)) {
+   if(!modem.write(string(PROMPT(_BEGINSOFTAP)),res, "%s%s,%s,%d\r\n" , CMD_WRITE(_BEGINSOFTAP), escapeAtArg(ssid).c_str(), escapeAtArg(passphrase).c_str(), channel)) {
       return WL_AP_FAILED;
    }
 
