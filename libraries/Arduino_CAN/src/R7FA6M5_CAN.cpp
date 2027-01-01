@@ -215,28 +215,28 @@ int R7FA6M5_CAN::write(CanMsg const & msg)
 
 size_t R7FA6M5_CAN::available()
 {
-  can_info_t can_info;
-  if (fsp_err_t const rc = R_CANFD_InfoGet(&_canfd_ctrl, &can_info); rc != FSP_SUCCESS)
-    return 0;
-
-  if (can_info.rx_mb_status > 0)
+  if (!_can_rx_buf.isFull())
   {
-    can_frame_t frame;
-    if (fsp_err_t const rc = R_CANFD_Read(&_canfd_ctrl, (can_info.rx_mb_status - 1), &frame); rc != FSP_SUCCESS)
-      return 0;
-
-    /* Extract the received CAN message. */
-    CanMsg const msg
-    (
-      (frame.id_mode == CAN_ID_MODE_STANDARD) ? CanStandardId(frame.id) : CanExtendedId(frame.id),
-      frame.data_length_code,
-      frame.data
-    );
-    /* Store the received CAN message in the receive buffer. */
-    _can_rx_buf.enqueue(msg);
+    can_info_t can_info;
+    if (R_CANFD_InfoGet(&_canfd_ctrl, &can_info) == FSP_SUCCESS && can_info.rx_mb_status > 0)
+    {
+      can_frame_t frame;
+      if (R_CANFD_Read(&_canfd_ctrl, (can_info.rx_mb_status - 1), &frame) == FSP_SUCCESS)
+      {
+        /* Extract the received CAN message. */
+        CanMsg const msg
+        (
+          (frame.id_mode == CAN_ID_MODE_STANDARD) ? CanStandardId(frame.id) : CanExtendedId(frame.id),
+          frame.data_length_code,
+          frame.data
+        );
+        /* Store the received CAN message in the receive buffer. */
+        _can_rx_buf.enqueue(msg);
+      }
+    }
   }
 
-  return can_info.rx_mb_status;
+  return _can_rx_buf.available();
 }
 
 CanMsg R7FA6M5_CAN::read()
