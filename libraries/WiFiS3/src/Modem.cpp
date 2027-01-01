@@ -4,7 +4,7 @@
 #define ERROR_TOKEN     "ERROR"
 #define TERM_TOKEN      "\r\n"
 #define RESULT_OK       OK_TOKEN TERM_TOKEN
-#define RESULT_ERROR    OK_TOKEN TERM_TOKEN
+#define RESULT_ERROR    ERROR_TOKEN TERM_TOKEN
 #define RESULT_DATA     "DATA" TERM_TOKEN
 
 using namespace std;
@@ -268,8 +268,8 @@ ModemClass::ParseResult ModemClass::buf_read(const string &prompt, string &data_
             state = at_parse_state_t::Ok;
             result_parse++;
          } else if(c == RESULT_ERROR[result_parse]) {
-            // the answer doesn't match the expected form, we need to restart
-            restart = check_prompt;
+            // A failed command is answered with a bare ERROR<CR><LF> without a prompt
+            restart = false;
 
             state = at_parse_state_t::Error;
             result_parse++;
@@ -386,9 +386,7 @@ ModemClass::ParseResult ModemClass::buf_read(const string &prompt, string &data_
           */
          if(c != RESULT_OK[result_parse++]) {
             state = at_parse_state_t::ParseError;
-         }
-
-         if(result_parse == strlen(RESULT_OK)) {
+         } else if(result_parse == strlen(RESULT_OK)) {
             res = Ok;
             state = at_parse_state_t::Completed;
          }
@@ -400,9 +398,7 @@ ModemClass::ParseResult ModemClass::buf_read(const string &prompt, string &data_
 
          if(c != RESULT_ERROR[result_parse++]) {
             state = at_parse_state_t::ParseError;
-         }
-
-         if(result_parse == strlen(RESULT_ERROR)) {
+         } else if(result_parse == strlen(RESULT_ERROR)) {
             res = Error;
             state = at_parse_state_t::Completed;
          }
@@ -411,6 +407,7 @@ ModemClass::ParseResult ModemClass::buf_read(const string &prompt, string &data_
          res = ParseError;
          // if we get a parseError, we go back from the beginning and try again to parse, unitl the timeout expires
          state = at_parse_state_t::Begin;
+         result_parse = 0;
          restart = false;
          consume_char = false;
          break;
